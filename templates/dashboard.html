@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Study Management System{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: var(--spacing-xl);">
+    {% if user.role == 'ADMIN' %}
+        Admin Dashboard
+    {% elif user.role == 'TEACHER' %}
+        Teacher Dashboard
+    {% else %}
+        Student Dashboard
+    {% endif %}
+</h1>
+
+{% if user.role == 'ADMIN' %}
+    <!-- Admin Dashboard -->
+    <div class="grid grid-3">
+        <div class="stat-card">
+            <span class="stat-value">{{ total_users }}</span>
+            <span class="stat-label">Total Users</span>
+        </div>
+        
+        <div class="stat-card">
+            <span class="stat-value">{{ teachers }}</span>
+            <span class="stat-label">Teachers</span>
+        </div>
+        
+        <div class="stat-card">
+            <span class="stat-value">{{ students }}</span>
+            <span class="stat-label">Students</span>
+        </div>
+        
+        <div class="stat-card">
+            <span class="stat-value">{{ assignments }}</span>
+            <span class="stat-label">Total Assignments</span>
+        </div>
+        
+        <div class="stat-card">
+            <span class="stat-value">{{ submissions }}</span>
+            <span class="stat-label">All Submissions</span>
+        </div>
+        
+        <div class="stat-card">
+            <span class="stat-value">{{ pending }}</span>
+            <span class="stat-label">Pending Reviews</span>
+        </div>
+    </div>
+    
+    <div class="grid grid-2" style="margin-top: var(--spacing-xl);">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Quick Actions</h3>
+            </div>
+            <div class="card-body">
+                <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+                    <a href="/admin/" class="btn btn-primary">Manage Users</a>
+                    <a href="{% url 'teacher_assignments' %}" class="btn btn-outline">View All Assignments</a>
+                    <a href="/reports/admin/" class="btn btn-outline">Generate Reports</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">System Overview</h3>
+            </div>
+            <div class="card-body">
+                <p><strong>Platform Status:</strong> <span class="badge badge-success">Active</span></p>
+                <p><strong>Total Assignments:</strong> {{ assignments }}</p>
+                <p><strong>Completion Rate:</strong> 
+                    {% if submissions > 0 %}
+                        {{ submissions|floatformat:0 }}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+{% elif user.role == 'TEACHER' %}
+    <!-- Teacher Dashboard -->
+    <div class="grid grid-4">
+        <div class="stat-card">
+            <span class="stat-value">{{ my_assignments }}</span>
+            <span class="stat-label">My Assignments</span>
+        </div>
+        
+        <div class="stat-card">
+            <span class="stat-value">{{ submissions }}</span>
+            <span class="stat-label">Total Submissions</span>
+        </div>
+        
+        <div class="stat-card">
+            <span class="stat-value">{{ pending }}</span>
+            <span class="stat-label">Pending Reviews</span>
+        </div>
+        
+        <div class="stat-card">
+            <span class="stat-value">{{ approved }}</span>
+            <span class="stat-label">Approved</span>
+        </div>
+    </div>
+    
+    <div class="grid grid-2" style="margin-top: var(--spacing-xl);">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Quick Actions</h3>
+            </div>
+            <div class="card-body">
+                <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+                    <a href="{% url 'create_assignment' %}" class="btn btn-primary">Create New Assignment</a>
+                    <a href="{% url 'teacher_assignments' %}" class="btn btn-outline">View My Assignments</a>
+                    <a href="/reports/teacher/" class="btn btn-outline">View Reports</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Recent Activity</h3>
+            </div>
+            <div class="card-body">
+                <p style="color: var(--gray);">
+                    {% if pending > 0 %}
+                        You have <strong style="color: var(--warning);">{{ pending }}</strong> pending submission(s) to review.
+                    {% else %}
+                        No pending submissions to review.
+                    {% endif %}
+                </p>
+                <p style="color: var(--gray);">
+                    Total approved submissions: <strong style="color: var(--success);">{{ approved }}</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <!-- Student Dashboard -->
+    <div class="grid grid-4">
+        <div class="stat-card">
+            <span class="stat-value">{{ total }}</span>
+            <span class="stat-label">My Submissions</span>
+        </div>
+        
+        <div class="stat-card">
+            <span class="stat-value">{{ pending }}</span>
+            <span class="stat-label">Pending</span>
+        </div>
+        
+        <div class="stat-card">
+            <span class="stat-value">{{ approved }}</span>
+            <span class="stat-label">Approved</span>
+        </div>
+        
+        <div class="stat-card">
+            <span class="stat-value">{{ rejected }}</span>
+            <span class="stat-label">Rejected</span>
+        </div>
+    </div>
+    
+    <div class="grid grid-2" style="margin-top: var(--spacing-xl);">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Quick Actions</h3>
+            </div>
+            <div class="card-body">
+                <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+                    <a href="{% url 'student_assignments' %}" class="btn btn-primary">View Assignments</a>
+                    <a href="/reports/student/" class="btn btn-outline">My Reports</a>
+                    <a href="{% url 'notifications' %}" class="btn btn-outline">View Notifications</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">My Progress</h3>
+            </div>
+            <div class="card-body">
+                <p><strong>Total Submissions:</strong> {{ total }}</p>
+                <p><strong>Approval Rate:</strong> 
+                    {% if total > 0 %}
+                        {% widthratio approved total 100 %}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                </p>
+                <p>
+                    {% if pending > 0 %}
+                        <span class="badge badge-warning">{{ pending }} Awaiting Review</span>
+                    {% else %}
+                        <span class="badge badge-success">All Caught Up!</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

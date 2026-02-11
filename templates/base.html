@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Study Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <div class="navbar-container">
+                <a href="{% if user.is_authenticated %}{% if user.role == 'ADMIN' %}{% url 'admin_dashboard' %}{% elif user.role == 'TEACHER' %}{% url 'teacher_dashboard' %}{% else %}{% url 'student_dashboard' %}{% endif %}{% else %}{% url 'login' %}{% endif %}" class="navbar-brand">
+                    📚 Study Management
+                </a>
+                
+                
+                {% if user.is_authenticated %}
+                <button class="mobile-menu-toggle">
+                    <span class="hamburger"></span>
+                </button>
+                
+                <ul class="navbar-menu">
+                    {% if user.role == 'ADMIN' %}
+                        <!-- Admin Navigation -->
+                        <li><a href="{% url 'admin_dashboard' %}" class="navbar-link">Dashboard</a></li>
+                        <li><a href="/admin/" class="navbar-link">Admin Panel</a></li>
+                        <li><a href="{% url 'teacher_assignments' %}" class="navbar-link">All Assignments</a></li>
+                        <li><a href="/reports/admin/" class="navbar-link">Reports</a></li>
+                        <li><a href="{% url 'notifications' %}" class="navbar-link">
+                            Notifications
+                            {% if unread_count %}
+                                <span class="badge badge-danger">{{ unread_count }}</span>
+                            {% endif %}
+                        </a></li>
+                    
+                    {% elif user.role == 'TEACHER' %}
+                        <!-- Teacher Navigation -->
+                        <li><a href="{% url 'teacher_dashboard' %}" class="navbar-link">Dashboard</a></li>
+                        <li><a href="{% url 'teacher_assignments' %}" class="navbar-link">My Assignments</a></li>
+                        <li><a href="{% url 'create_assignment' %}" class="navbar-link">Create Assignment</a></li>
+                        <li><a href="/reports/teacher/" class="navbar-link">Reports</a></li>
+                        <li><a href="{% url 'notifications' %}" class="navbar-link">
+                            Notifications
+                            {% if unread_count %}
+                                <span class="badge badge-warning">{{ unread_count }}</span>
+                            {% endif %}
+                        </a></li>
+                    
+                    {% elif user.role == 'STUDENT' %}
+                        <!-- Student Navigation -->
+                        <li><a href="{% url 'student_dashboard' %}" class="navbar-link">Dashboard</a></li>
+                        <li><a href="{% url 'student_assignments' %}" class="navbar-link">Assignments</a></li>
+                        <li><a href="/reports/student/" class="navbar-link">My Reports</a></li>
+                        <li><a href="{% url 'notifications' %}" class="navbar-link">
+                            Notifications
+                            {% if unread_count %}
+                                <span class="badge badge-success">{{ unread_count }}</span>
+                            {% endif %}
+                        </a></li>
+                    {% endif %}
+                    
+                    <!-- User Dropdown -->
+                    <li class="user-dropdown">
+                        <button class="user-menu-btn">
+                            <span class="user-avatar">
+                                {{ user.email|slice:":2"|upper }}
+                            </span>
+                            <span>{{ user.email|truncatechars:15 }}</span>
+                        </button>
+                        <div class="dropdown-menu">
+                            <div style="padding: var(--spacing-md); border-bottom: 1px solid var(--light);">
+                                <div style="font-weight: 600; color: var(--dark);">{{ user.email }}</div>
+                                <span class="badge badge-{{ user.role|lower }}">{{ user.role }}</span>
+                            </div>
+                            <a href="{% url 'profile' %}" class="dropdown-item">Profile</a>
+                            <a href="{% url 'logout' %}" class="dropdown-item" style="color: var(--danger);">Logout</a>
+                        </div>
+                    </li>
+                </ul>
+                {% endif %}
+            </div>
+        </nav>
+        
+        <!-- Messages -->
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                {% block content %}
+                {% endblock %}
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <p>&copy; 2026 Study Management System. All rights reserved.</p>
+                <div>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Contact</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

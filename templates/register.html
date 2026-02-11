@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register - Study Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .navbar, .footer {
+        display: none;
+    }
+    .main-content {
+        padding: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1>Create Account</h1>
+            <p>Join our study management platform</p>
+        </div>
+        
+        <form method="post" action="{% url 'register' %}">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}" class="form-label">Email Address</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <span class="form-error">{{ form.email.errors.0 }}</span>
+                {% else %}
+                    <span class="form-help">We'll never share your email with anyone.</span>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.role.id_for_label }}" class="form-label">Select Your Role</label>
+                {{ form.role }}
+                {% if form.role.errors %}
+                    <span class="form-error">{{ form.role.errors.0 }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}
+                    <span class="form-error">{{ form.password1.errors.0 }}</span>
+                {% else %}
+                    <span class="form-help">Minimum 8 characters required.</span>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm Password</label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}
+                    <span class="form-error">{{ form.password2.errors.0 }}</span>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: var(--spacing-lg);">
+                Create Account
+            </button>
+            
+            <p style="text-align: center; margin-top: var(--spacing-lg); color: var(--gray);">
+                Already have an account? 
+                <a href="{% url 'login' %}" style="color: var(--primary-start); font-weight: 600;">Login here</a>
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add form-control class to Django form fields
+    document.querySelectorAll('input, select').forEach(input => {
+        input.classList.add('form-control');
+    });
+    
+    // Password strength indicator
+    const password1 = document.getElementById('{{ form.password1.id_for_label }}');
+    if (password1) {
+        password1.addEventListener('input', function() {
+            const strength = this.value.length;
+            let color = 'var(--danger)';
+            if (strength > 8) color = 'var(--warning)';
+            if (strength > 12) color = 'var(--success)';
+            this.style.borderColor = color;
+        });
+    }
+</script>
+{% endblock %}

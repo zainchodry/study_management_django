@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Access Denied - Study Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .main-content {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="text-align: center; max-width: 600px;">
+    <div style="font-size: 120px; margin-bottom: var(--spacing-lg);">🚫</div>
+    
+    <h1 style="color: var(--danger); margin-bottom: var(--spacing-md);">
+        403 - Access Denied
+    </h1>
+    
+    <div class="card" style="margin-top: var(--spacing-xl);">
+        <div class="card-body">
+            <p style="font-size: var(--font-size-lg); color: var(--gray); margin-bottom: var(--spacing-lg);">
+                You don't have permission to access this page.
+            </p>
+            
+            <p style="color: var(--gray);">
+                This dashboard is restricted to specific user roles. Please contact your administrator if you believe this is an error.
+            </p>
+            
+            <div style="margin-top: var(--spacing-xl); display: flex; gap: var(--spacing-md); justify-content: center;">
+                <a href="{% if user.role == 'ADMIN' %}{% url 'admin_dashboard' %}{% elif user.role == 'TEACHER' %}{% url 'teacher_dashboard' %}{% else %}{% url 'student_dashboard' %}{% endif %}" class="btn btn-primary">
+                    Go to My Dashboard
+                </a>
+                <a href="{% url 'logout' %}" class="btn btn-outline">
+                    Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

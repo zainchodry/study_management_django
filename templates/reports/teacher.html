@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Teacher Report - Study Management System{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xl);">
+    <h1>Submissions Report</h1>
+    <a href="/reports/export-csv/" class="btn btn-success">
+        📊 Export to CSV
+    </a>
+</div>
+
+<div class="grid grid-4" style="margin-bottom: var(--spacing-xl);">
+    <div class="stat-card">
+        <span class="stat-value">{{ subs|length }}</span>
+        <span class="stat-label">Total Submissions</span>
+    </div>
+    
+    <div class="stat-card">
+        <span class="stat-value" style="background: linear-gradient(135deg, var(--warning), var(--warning)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            {% widthratio subs|length 1 1|add:0 %}
+        </span>
+        <span class="stat-label">Pending Review</span>
+    </div>
+    
+    <div class="stat-card">
+        <span class="stat-value" style="background: linear-gradient(135deg, var(--success), var(--success)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            0
+        </span>
+        <span class="stat-label">Approved</span>
+    </div>
+    
+    <div class="stat-card">
+        <span class="stat-value" style="background: linear-gradient(135deg, var(--danger), var(--danger)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            0
+        </span>
+        <span class="stat-label">Rejected</span>
+    </div>
+</div>
+
+{% if subs %}
+    <div class="card" style="margin-bottom: var(--spacing-xl);">
+        <div class="card-header">
+            <h3 class="card-title">Filter Submissions</h3>
+        </div>
+        <div class="card-body">
+            <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap;">
+                <button class="btn btn-sm btn-outline" onclick="filterStatus('all')">All</button>
+                <button class="btn btn-sm btn-warning" onclick="filterStatus('PENDING')">Pending</button>
+                <button class="btn btn-sm btn-success" onclick="filterStatus('APPROVED')">Approved</button>
+                <button class="btn btn-sm btn-danger" onclick="filterStatus('REJECTED')">Rejected</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Assignment</th>
+                    <th>Submitted Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="submissionsTable">
+                {% for sub in subs %}
+                <tr data-status="{{ sub.status }}">
+                    <td>
+                        <strong>{{ sub.student.email }}</strong>
+                        {% if sub.student.profile.full_name %}
+                            <br>
+                            <span style="color: var(--gray); font-size: var(--font-size-sm);">
+                                {{ sub.student.profile.full_name }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>{{ sub.assignment.title }}</td>
+                    <td>{{ sub.submitted_at|date:"M d, Y - H:i" }}</td>
+                    <td>
+                        <span class="badge badge-{{ sub.status|lower }}">
+                            {{ sub.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: var(--spacing-sm);">
+                            <a href="{{ sub.file.url }}" target="_blank" class="btn btn-sm btn-outline">
+                                📄 View File
+                            </a>
+                            {% if sub.status == 'PENDING' %}
+                                <a href="{% url 'review_submissions' sub.assignment.pk %}" class="btn btn-sm btn-primary">
+                                    Review
+                                </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <h3>No Submissions</h3>
+        <p>No submissions have been received for your assignments yet.</p>
+        <a href="{% url 'teacher_assignments' %}" class="btn btn-outline">
+            View My Assignments
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function filterStatus(status) {
+        const rows = document.querySelectorAll('#submissionsTable tr');
+        rows.forEach(row => {
+            if (status === 'all') {
+                row.style.display = '';
+            } else {
+                row.style.display = row.getAttribute('data-status') === status ? '' : 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

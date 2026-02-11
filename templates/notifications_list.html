@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications - Study Management System{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xl);">
+    <h1>Notifications</h1>
+    <span class="badge badge-{{ user.role|lower }}">
+        {{ notes|length }} notification(s)
+    </span>
+</div>
+
+{% if notes %}
+    <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+        {% for note in notes %}
+        <div class="card" style="{% if not note.is_read %}border-left: 4px solid var(--primary-start);{% endif %}">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-sm);">
+                        {% if not note.is_read %}
+                            <span style="width: 8px; height: 8px; background: var(--primary-start); border-radius: var(--radius-full); display: inline-block;"></span>
+                        {% endif %}
+                        <p style="margin: 0; color: var(--dark); font-weight: {% if not note.is_read %}600{% else %}400{% endif %};">
+                            {{ note.message }}
+                        </p>
+                    </div>
+                    <p style="color: var(--gray); font-size: var(--font-size-sm); margin: 0;">
+                        📅 {{ note.created_at|date:"F d, Y - H:i" }}
+                    </p>
+                </div>
+                
+                <div style="display: flex; gap: var(--spacing-sm);">
+                    {% if not note.is_read %}
+                        <button class="btn btn-sm btn-outline" onclick="markAsRead({{ note.id }})">
+                            Mark as Read
+                        </button>
+                    {% else %}
+                        <span class="badge badge-success">Read</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="card" style="margin-top: var(--spacing-xl); background: rgba(59, 130, 246, 0.05);">
+        <div style="text-align: center;">
+            <p style="color: var(--gray); margin: 0;">
+                Showing all {{ notes|length }} notification(s)
+            </p>
+        </div>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🔔</div>
+        <h3>No Notifications</h3>
+        <p>You're all caught up! No new notifications at this time.</p>
+        <a href="{% if user.role == 'ADMIN' %}{% url 'admin_dashboard' %}{% elif user.role == 'TEACHER' %}{% url 'teacher_dashboard' %}{% else %}{% url 'student_dashboard' %}{% endif %}" class="btn btn-outline">
+            Back to Dashboard
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function markAsRead(noteId) {
+        // This would be implemented with AJAX in production
+        alert('Mark as read functionality would be implemented here');
+        // For now, just reload the page
+        // window.location.reload();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login - Study Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .navbar, .footer {
+        display: none;
+    }
+    .main-content {
+        padding: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1>Welcome Back!</h1>
+            <p>Login to access your account</p>
+        </div>
+        
+        <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}" class="form-label">Email Address</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <span class="form-error">{{ form.username.errors.0 }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <span class="form-error">{{ form.password.errors.0 }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="form-group" style="display: flex; align-items: center; gap: var(--spacing-sm);">
+                <input type="checkbox" id="remember" name="remember" style="width: auto;">
+                <label for="remember" style="margin: 0; text-transform: none; font-weight: normal;">Remember me</label>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: var(--spacing-lg);">
+                Login
+            </button>
+            
+            <p style="text-align: center; margin-top: var(--spacing-lg); color: var(--gray);">
+                Don't have an account? 
+                <a href="{% url 'register' %}" style="color: var(--primary-start); font-weight: 600;">Register here</a>
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add form-control class to Django form fields
+    document.querySelectorAll('input:not([type="checkbox"])').forEach(input => {
+        input.classList.add('form-control');
+    });
+</script>
+{% endblock %}

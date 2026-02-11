@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - Study Management System{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: var(--spacing-xl);">Admin Dashboard</h1>
+
+<!-- Admin Statistics -->
+<div class="grid grid-3">
+    <div class="stat-card">
+        <span class="stat-value">{{ total_users }}</span>
+        <span class="stat-label">Total Users</span>
+    </div>
+    
+    <div class="stat-card">
+        <span class="stat-value">{{ teachers }}</span>
+        <span class="stat-label">Teachers</span>
+    </div>
+    
+    <div class="stat-card">
+        <span class="stat-value">{{ students }}</span>
+        <span class="stat-label">Students</span>
+    </div>
+    
+    <div class="stat-card">
+        <span class="stat-value">{{ assignments }}</span>
+        <span class="stat-label">Total Assignments</span>
+    </div>
+    
+    <div class="stat-card">
+        <span class="stat-value">{{ submissions }}</span>
+        <span class="stat-label">All Submissions</span>
+    </div>
+    
+    <div class="stat-card">
+        <span class="stat-value">{{ pending }}</span>
+        <span class="stat-label">Pending Reviews</span>
+    </div>
+</div>
+
+<div class="grid grid-2" style="margin-top: var(--spacing-xl);">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Quick Actions</h3>
+        </div>
+        <div class="card-body">
+            <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+                <a href="/admin/" class="btn btn-primary">Manage Users</a>
+                <a href="{% url 'teacher_assignments' %}" class="btn btn-outline">View All Assignments</a>
+                <a href="/reports/admin/" class="btn btn-outline">Generate Reports</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">System Overview</h3>
+        </div>
+        <div class="card-body">
+            <p><strong>Platform Status:</strong> <span class="badge badge-success">Active</span></p>
+            <p><strong>Total Assignments:</strong> {{ assignments }}</p>
+            <p><strong>Completion Rate:</strong> 
+                {% if submissions > 0 %}
+                    {{ submissions|floatformat:0 }}%
+                {% else %}
+                    0%
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

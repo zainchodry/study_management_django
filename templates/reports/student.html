@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Report - Study Management System{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xl);">
+    <h1>My Submission Report</h1>
+    <a href="/reports/export-csv/" class="btn btn-success">
+        📊 Export to CSV
+    </a>
+</div>
+
+<div class="grid grid-4" style="margin-bottom: var(--spacing-xl);">
+    <div class="stat-card">
+        <span class="stat-value">{{ subs|length }}</span>
+        <span class="stat-label">Total Submissions</span>
+    </div>
+    
+    <div class="stat-card">
+        <span class="stat-value" style="background: linear-gradient(135deg, var(--warning), var(--warning)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            {% widthratio subs|length 1 1|add:0 %}
+        </span>
+        <span class="stat-label">Pending</span>
+    </div>
+    
+    <div class="stat-card">
+        <span class="stat-value" style="background: linear-gradient(135deg, var(--success), var(--success)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            0
+        </span>
+        <span class="stat-label">Approved</span>
+    </div>
+    
+    <div class="stat-card">
+        <span class="stat-value" style="background: linear-gradient(135deg, var(--danger), var(--danger)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            0
+        </span>
+        <span class="stat-label">Rejected</span>
+    </div>
+</div>
+
+{% if subs %}
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Assignment</th>
+                    <th>Teacher</th>
+                    <th>Submitted Date</th>
+                    <th>Status</th>
+                    <th>File</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subs %}
+                <tr>
+                    <td><strong>{{ sub.assignment.title }}</strong></td>
+                    <td>{{ sub.assignment.teacher.email }}</td>
+                    <td>{{ sub.submitted_at|date:"M d, Y - H:i" }}</td>
+                    <td>
+                        <span class="badge badge-{{ sub.status|lower }}">
+                            {{ sub.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ sub.file.url }}" target="_blank" class="btn btn-sm btn-outline">
+                            📄 View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📝</div>
+        <h3>No Submissions Yet</h3>
+        <p>You haven't submitted any assignments yet.</p>
+        <a href="{% url 'student_assignments' %}" class="btn btn-primary">
+            View Available Assignments
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Submit Assignment - Study Management System{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px;">
+    <h1>Submit Assignment</h1>
+    <p style="color: var(--gray); margin-bottom: var(--spacing-xl);">
+        Upload your completed assignment file below.
+    </p>
+    
+    <div class="card">
+        <form method="post" action="" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+                <div class="alert alert-error">
+                    Please correct the errors below.
+                </div>
+            {% endif %}
+            
+            <div class="form-group">
+                <label class="form-label">Upload Your File</label>
+                <div class="file-upload" onclick="document.getElementById('{{ form.file.id_for_label }}').click();">
+                    <div style="font-size: var(--font-size-3xl); margin-bottom: var(--spacing-md);">
+                        📎
+                    </div>
+                    <p style="color: var(--gray); margin: 0;">
+                        <strong>Click to upload</strong> or drag and drop
+                    </p>
+                    <p class="file-name" style="color: var(--gray); font-size: var(--font-size-sm); margin-top: var(--spacing-sm);">
+                        No file chosen
+                    </p>
+                </div>
+                {{ form.file }}
+                {% if form.file.errors %}
+                    <span class="form-error">{{ form.file.errors.0 }}</span>
+                {% else %}
+                    <span class="form-help">Supported formats: PDF, DOC, DOCX, ZIP (Max: 10MB)</span>
+                {% endif %}
+            </div>
+            
+            <div style="display: flex; gap: var(--spacing-md); margin-top: var(--spacing-xl);">
+                <button type="submit" class="btn btn-primary">
+                    Submit Assignment
+                </button>
+                <a href="{% url 'student_assignments' %}" class="btn btn-outline">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+    
+    <div class="card" style="margin-top: var(--spacing-xl); background: rgba(245, 158, 11, 0.1);">
+        <div class="card-header">
+            <h3 class="card-title">⚠️ Important Notes</h3>
+        </div>
+        <div class="card-body">
+            <ul style="margin: 0; padding-left: var(--spacing-lg); color: var(--gray);">
+                <li>Make sure your file is in the correct format</li>
+                <li>Double-check your work before submitting</li>
+                <li>You can only submit once per assignment</li>
+                <li>Contact your teacher if you need to resubmit</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const fileInput = document.getElementById('{{ form.file.id_for_label }}');
+    const fileName = document.querySelector('.file-name');
+    
+    if (fileInput) {
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                fileName.textContent = this.files[0].name;
+                fileName.style.color = 'var(--success)';
+                fileName.style.fontWeight = '600';
+            } else {
+                fileName.textContent = 'No file chosen';
+                fileName.style.color = 'var(--gray)';
+                fileName.style.fontWeight = 'normal';
+            }
+        });
+        
+        // Drag and drop functionality
+        const dropZone = document.querySelector('.file-upload');
+        
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.borderColor = 'var(--primary-start)';
+            this.style.background = 'rgba(102, 126, 234, 0.1)';
+        });
+        
+        dropZone.addEventListener('dragleave', function(e) {
+            this.style.borderColor = 'var(--gray-light)';
+            this.style.background = 'var(--light)';
+        });
+        
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.borderColor = 'var(--gray-light)';
+            this.style.background = 'var(--light)';
+            
+            const files = e.dataTransfer.files;
+            fileInput.files = files;
+            
+            const event = new Event('change');
+            fileInput.dispatchEvent(event);
+        });
+    }
+</script>
+{% endblock %}

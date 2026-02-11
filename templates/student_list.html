@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Assignments - Study Management System{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: var(--spacing-xl);">Available Assignments</h1>
+
+{% if assignments %}
+    <div class="grid grid-2">
+        {% for assignment in assignments %}
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">{{ assignment.title }}</h3>
+            </div>
+            
+            <div class="card-body">
+                <p style="color: var(--gray); margin-bottom: var(--spacing-md);">
+                    {{ assignment.description|truncatewords:20 }}
+                </p>
+                
+                <div style="margin-bottom: var(--spacing-md);">
+                    <strong style="color: var(--dark);">Teacher:</strong> 
+                    {{ assignment.teacher.email }}
+                </div>
+                
+                <div style="margin-bottom: var(--spacing-md);">
+                    <strong style="color: var(--dark);">Due Date:</strong>
+                    <span style="color: var(--warning); font-weight: 600;">
+                        {{ assignment.due_date|date:"F d, Y" }}
+                    </span>
+                </div>
+                
+                <div style="margin-bottom: var(--spacing-md);">
+                    <strong style="color: var(--dark);">Posted:</strong> 
+                    {{ assignment.created_at|date:"M d, Y" }}
+                </div>
+            </div>
+            
+            <div class="card-footer">
+                {% with assignment.submission_set.all|first as submission %}
+                    {% if submission and submission.student == user %}
+                        <span class="badge badge-{{ submission.status|lower }}">
+                            {{ submission.get_status_display }}
+                        </span>
+                    {% else %}
+                        <a href="{% url 'submit_assignment' assignment.pk %}" class="btn btn-primary btn-sm">
+                            Submit Assignment
+                        </a>
+                    {% endif %}
+                {% endwith %}
+                
+                <span style="color: var(--gray); font-size: var(--font-size-sm);">
+                    {% if assignment.due_date < today %}
+                        <span style="color: var(--danger);">⚠️ Overdue</span>
+                    {% else %}
+                        📅 {{ assignment.due_date|timeuntil }} left
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📚</div>
+        <h3>No Assignments Available</h3>
+        <p>There are currently no assignments posted. Check back later!</p>
+    </div>
+{% endif %}
+{% endblock %}

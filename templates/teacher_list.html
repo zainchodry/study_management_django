@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Assignments - Study Management System{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xl);">
+    <h1>My Assignments</h1>
+    <a href="{% url 'create_assignment' %}" class="btn btn-primary">
+        ➕ Create Assignment
+    </a>
+</div>
+
+{% if assignments %}
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Due Date</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in assignments %}
+                <tr>
+                    <td><strong>{{ assignment.title }}</strong></td>
+                    <td>{{ assignment.description|truncatewords:10 }}</td>
+                    <td>{{ assignment.due_date|date:"M d, Y" }}</td>
+                    <td>{{ assignment.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        <div style="display: flex; gap: var(--spacing-sm);">
+                            <a href="{% url 'review_submissions' assignment.pk %}" class="btn btn-sm btn-primary">
+                                View Submissions
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📝</div>
+        <h3>No Assignments Yet</h3>
+        <p>You haven't created any assignments. Click the button above to create your first assignment.</p>
+        <a href="{% url 'create_assignment' %}" class="btn btn-primary">
+            Create Your First Assignment
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

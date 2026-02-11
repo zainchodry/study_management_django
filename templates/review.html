@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Review Submissions - Study Management System{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xl);">
+    <h1>Review Submissions</h1>
+    <a href="{% url 'teacher_assignments' %}" class="btn btn-outline">
+        ← Back to Assignments
+    </a>
+</div>
+
+{% if submissions %}
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Submitted Date</th>
+                    <th>Status</th>
+                    <th>File</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for submission in submissions %}
+                <tr>
+                    <td>
+                        <strong>{{ submission.student.email }}</strong>
+                        {% if submission.student.profile.full_name %}
+                            <br>
+                            <span style="color: var(--gray); font-size: var(--font-size-sm);">
+                                {{ submission.student.profile.full_name }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>{{ submission.submitted_at|date:"M d, Y - H:i" }}</td>
+                    <td>
+                        <span class="badge badge-{{ submission.status|lower }}">
+                            {{ submission.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ submission.file.url }}" target="_blank" class="btn btn-sm btn-outline">
+                            📄 Download
+                        </a>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: var(--spacing-sm);">
+                            {% if submission.status == 'PENDING' %}
+                                <a href="{% url 'update_status' submission.id 'APPROVED' %}" 
+                                   class="btn btn-sm btn-success"
+                                   data-confirm="Are you sure you want to approve this submission?">
+                                    ✓ Approve
+                                </a>
+                                <a href="{% url 'update_status' submission.id 'REJECTED' %}" 
+                                   class="btn btn-sm btn-danger"
+                                   data-confirm="Are you sure you want to reject this submission?">
+                                    ✗ Reject
+                                </a>
+                            {% else %}
+                                <span style="color: var(--gray); font-size: var(--font-size-sm);">
+                                    Reviewed
+                                </span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="card" style="margin-top: var(--spacing-xl);">
+        <div class="card-header">
+            <h3 class="card-title">Submission Statistics</h3>
+        </div>
+        <div class="card-body">
+            <div class="grid grid-3">
+                <div>
+                    <strong style="color: var(--dark);">Total Submissions:</strong>
+                    <p style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--primary-start); margin: var(--spacing-sm) 0;">
+                        {{ submissions|length }}
+                    </p>
+                </div>
+                <div>
+                    <strong style="color: var(--dark);">Pending:</strong>
+                    <p style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--warning); margin: var(--spacing-sm) 0;">
+                        {{ submissions|length }}
+                    </p>
+                </div>
+                <div>
+                    <strong style="color: var(--dark);">Reviewed:</strong>
+                    <p style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--success); margin: var(--spacing-sm) 0;">
+                        0
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <h3>No Submissions Yet</h3>
+        <p>No students have submitted this assignment yet. Check back later!</p>
+        <a href="{% url 'teacher_assignments' %}" class="btn btn-outline">
+            Back to My Assignments
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

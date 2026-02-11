@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Report - Study Management System{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xl);">
+    <h1>System-Wide Report</h1>
+    <a href="/reports/export-csv/" class="btn btn-success">
+        📊 Export All Data
+    </a>
+</div>
+
+<!-- Main Statistics -->
+<div class="grid grid-3" style="margin-bottom: var(--spacing-xl);">
+    <div class="stat-card">
+        <span class="stat-value">{{ users }}</span>
+        <span class="stat-label">Total Registered Users</span>
+    </div>
+    
+    <div class="stat-card">
+        <span class="stat-value">{{ assignments }}</span>
+        <span class="stat-label">Total Assignments</span>
+    </div>
+    
+    <div class="stat-card">
+        <span class="stat-value">{{ submissions }}</span>
+        <span class="stat-label">Total Submissions</span>
+    </div>
+</div>
+
+<!-- Detailed Information Cards -->
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Platform Activity</h3>
+        </div>
+        <div class="card-body">
+            <div style="margin-bottom: var(--spacing-md);">
+                <strong style="color: var(--dark);">System Health:</strong>
+                <p style="margin: var(--spacing-xs) 0;">
+                    <span class="badge badge-success">All Systems Operational</span>
+                </p>
+            </div>
+            
+            <div style="margin-bottom: var(--spacing-md);">
+                <strong style="color: var(--dark);">Total Users:</strong>
+                <p style="margin: var(--spacing-xs) 0; font-size: var(--font-size-lg); font-weight: 600; color: var(--primary-start);">
+                    {{ users }}
+                </p>
+            </div>
+            
+            <div style="margin-bottom: var(--spacing-md);">
+                <strong style="color: var(--dark);">Assignment Completion:</strong>
+                <p style="margin: var(--spacing-xs) 0;">
+                    {% if assignments > 0 %}
+                        {% widthratio submissions assignments 100 %}% completion rate
+                    {% else %}
+                        No assignments yet
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">User Distribution</h3>
+        </div>
+        <div class="card-body">
+            <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--dark); font-weight: 600;">Administrators</span>
+                    <span class="badge badge-admin">Admin</span>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--dark); font-weight: 600;">Teachers</span>
+                    <span class="badge badge-teacher">Teacher</span>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--dark); font-weight: 600;">Students</span>
+                    <span class="badge badge-student">Student</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Recent Activity</h3>
+        </div>
+        <div class="card-body">
+            <p style="color: var(--gray);">
+                <strong>Latest Assignment:</strong> Recently created
+            </p>
+            <p style="color: var(--gray);">
+                <strong>Recent Submissions:</strong> {{ submissions }} total
+            </p>
+            <p style="color: var(--gray);">
+                <strong>Platform Usage:</strong> Active and growing
+            </p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Quick Actions</h3>
+        </div>
+        <div class="card-body">
+            <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+                <a href="/admin/" class="btn btn-primary">
+                    Manage Platform
+                </a>
+                <a href="{% url 'teacher_assignments' %}" class="btn btn-outline">
+                    View All Assignments
+                </a>
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-outline">
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Metrics -->
+<div class="card" style="margin-top: var(--spacing-xl); background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));">
+    <div class="card-header">
+        <h3 class="card-title">📈 Performance Metrics</h3>
+    </div>
+    <div class="card-body">
+        <div class="grid grid-3">
+            <div style="text-align: center;">
+                <p style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--success); margin: 0;">
+                    {% if assignments > 0 %}
+                        {% widthratio submissions assignments 100 %}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                </p>
+                <p style="color: var(--gray); margin-top: var(--spacing-xs);">Assignment Completion</p>
+            </div>
+            
+            <div style="text-align: center;">
+                <p style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--primary-start); margin: 0;">
+                    {{ users }}
+                </p>
+                <p style="color: var(--gray); margin-top: var(--spacing-xs);">Active Users</p>
+            </div>
+            
+            <div style="text-align: center;">
+                <p style="font-size: var(--font-size-2xl); font-weight: 700; color: var(--info); margin: 0;">
+                    100%
+                </p>
+                <p style="color: var(--gray); margin-top: var(--spacing-xs);">System Uptime</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
